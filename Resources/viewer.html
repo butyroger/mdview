@@ -56,26 +56,40 @@ body:not(.editing) .task-list-item-checkbox{pointer-events:none}
 #linkbox{position:fixed;top:56px;left:50%;transform:translateX(-50%);display:none;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:15;font-size:13px}
 #linkbox input{border:1px solid var(--line);border-radius:5px;padding:5px 8px;width:340px;background:var(--bg);color:var(--fg);font-size:14px;outline:none}
 #linkbox button{border:1px solid var(--line);background:var(--code);color:var(--fg);cursor:pointer;font-size:13px;padding:4px 10px;border-radius:5px}
-@media print{#toc,#find,#help,#bar,#linkbox{display:none!important}mark.hit{background:none!important}body{padding:0!important;max-width:none}}
+.math-block{display:block;overflow-x:auto;overflow-y:hidden;margin:0 0 1em;padding:2px 0}.math-block .katex-display{margin:.4em 0}
+body.editing .math-inline,body.editing .math-block{cursor:pointer;border-radius:4px}body.editing .math-inline:hover,body.editing .math-block:hover{background:var(--code);outline:1px dashed var(--line)}
+.math-err{color:#d1242f;font-size:12px;min-height:1em}
+#mathbox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:20}
+#mathbox .box{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 18px;width:560px;max-width:90vw;font-size:13px}
+#mathbox .top{font-weight:600;font-size:15px;margin-bottom:8px}
+#mathbox textarea{width:100%;box-sizing:border-box;height:110px;font:14px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--code);color:var(--fg);outline:none;resize:vertical}
+#mathbox .pv{min-height:48px;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:16px}
+#mathbox .row{display:flex;align-items:center;gap:8px}#mathbox .row .sp{flex:1}#mathbox .hint{color:var(--muted)}
+#mathbox button{border:1px solid var(--line);background:var(--code);color:var(--fg);cursor:pointer;font-size:13px;padding:4px 12px;border-radius:5px}#mathbox button.pri{background:var(--link);border-color:var(--link);color:#fff}
+@media print{#toc,#find,#help,#bar,#linkbox,#mathbox{display:none!important}mark.hit{background:none!important}body{padding:0!important;max-width:none}}
 </style>
 <script src="markdown-it.min.js"></script>
 <script src="markdown-it-task-lists.min.js"></script>
+<link rel="stylesheet" href="katex.min.css">
+<script src="katex.min.js"></script>
+<script src="math.js"></script>
 <script src="turndown.js"></script>
 <script src="turndown-plugin-gfm.js"></script>
 </head>
 <body>
 <nav id="toc"><div class="hd"><span>目錄</span><button title="關閉目錄" onclick="window.webkit.messageHandlers.mdview.postMessage('closeSidebar')">×</button></div><div class="list"></div></nav>
 <div id="find"><input id="q" placeholder="尋找…"><span class="n" id="cnt"></span><button title="上一個 ⇧↩" onclick="step(-1)">‹</button><button title="下一個 ↩" onclick="step(1)">›</button><button title="關閉 Esc" onclick="hideFind()">×</button></div>
-<div id="help" onclick="if(event.target===this)toggleHelp(false)"><div class="box"><div class="top"><span>快捷鍵說明</span><button onclick="toggleHelp(false)">×</button></div><h4>檔案</h4><div class="row"><span>開啟檔案</span><span><kbd>⌘</kbd><kbd>O</kbd></span></div><div class="row"><span>匯出 PDF</span><span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd></span></div><div class="row"><span>列印</span><span><kbd>⌘</kbd><kbd>P</kbd></span></div><div class="row"><span>在 Finder 中顯示</span><span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>R</kbd></span></div><div class="row"><span>關閉視窗</span><span><kbd>⌘</kbd><kbd>W</kbd></span></div><h4>顯示</h4><div class="row"><span>重新載入</span><span><kbd>⌘</kbd><kbd>R</kbd></span></div><div class="row"><span>顯示／隱藏目錄</span><span><kbd>⌃</kbd><kbd>⌘</kbd><kbd>S</kbd></span></div><div class="row"><span>切換主題（系統→淺→深）</span><span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>T</kbd></span></div><div class="row"><span>放大／縮小／實際大小</span><span><kbd>⌘</kbd><kbd>+</kbd> ／ <kbd>⌘</kbd><kbd>-</kbd> ／ <kbd>⌘</kbd><kbd>0</kbd></span></div><div class="row"><span>快捷鍵說明</span><span><kbd>⌘</kbd><kbd>/</kbd></span></div><h4>編輯</h4><div class="row"><span>復原／重做</span><span><kbd>⌘</kbd><kbd>Z</kbd> ／ <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd></span></div><div class="row"><span>切換編輯模式</span><span><kbd>⌘</kbd><kbd>E</kbd></span></div><div class="row"><span>儲存</span><span><kbd>⌘</kbd><kbd>S</kbd></span></div><div class="row"><span>粗體／斜體／刪除線</span><span><kbd>⌘</kbd><kbd>B</kbd> ／ <kbd>⌘</kbd><kbd>I</kbd> ／ <kbd>⇧</kbd><kbd>⌘</kbd><kbd>X</kbd></span></div><div class="row"><span>行內程式碼／連結</span><span><kbd>⌘</kbd><kbd>`</kbd> ／ <kbd>⌘</kbd><kbd>K</kbd></span></div><div class="row"><span>清單縮排／取消縮排</span><span><kbd>Tab</kbd> ／ <kbd>⇧</kbd><kbd>Tab</kbd></span></div><div class="row"><span>行首快捷</span><span># ## ### - 1. &gt; [ ] 加空白</span></div><div class="row"><span>用文字編輯開啟</span><span><kbd>⌥</kbd><kbd>⌘</kbd><kbd>E</kbd></span></div><h4>尋找</h4><div class="row"><span>尋找</span><span><kbd>⌘</kbd><kbd>F</kbd></span></div><div class="row"><span>下一個</span><span><kbd>↩</kbd> 或 <kbd>⌘</kbd><kbd>G</kbd></span></div><div class="row"><span>上一個</span><span><kbd>⇧</kbd><kbd>↩</kbd> 或 <kbd>⇧</kbd><kbd>⌘</kbd><kbd>G</kbd></span></div><div class="row"><span>關閉搜尋列</span><span><kbd>Esc</kbd></span></div><h4>連結</h4><div class="row"><span>網址連結</span><span>交給 Chrome 開啟</span></div><div class="row"><span>相對路徑 .md</span><span>在 MDView 開新視窗</span></div><div class="row"><span>其他本機檔案</span><span>用預設程式開啟</span></div></div></div>
+<div id="help" onclick="if(event.target===this)toggleHelp(false)"><div class="box"><div class="top"><span>快捷鍵說明</span><button onclick="toggleHelp(false)">×</button></div><h4>檔案</h4><div class="row"><span>開啟檔案</span><span><kbd>⌘</kbd><kbd>O</kbd></span></div><div class="row"><span>匯出 PDF</span><span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd></span></div><div class="row"><span>列印</span><span><kbd>⌘</kbd><kbd>P</kbd></span></div><div class="row"><span>在 Finder 中顯示</span><span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>R</kbd></span></div><div class="row"><span>關閉視窗</span><span><kbd>⌘</kbd><kbd>W</kbd></span></div><h4>顯示</h4><div class="row"><span>重新載入</span><span><kbd>⌘</kbd><kbd>R</kbd></span></div><div class="row"><span>顯示／隱藏目錄</span><span><kbd>⌃</kbd><kbd>⌘</kbd><kbd>S</kbd></span></div><div class="row"><span>切換主題（系統→淺→深）</span><span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>T</kbd></span></div><div class="row"><span>放大／縮小／實際大小</span><span><kbd>⌘</kbd><kbd>+</kbd> ／ <kbd>⌘</kbd><kbd>-</kbd> ／ <kbd>⌘</kbd><kbd>0</kbd></span></div><div class="row"><span>快捷鍵說明</span><span><kbd>⌘</kbd><kbd>/</kbd></span></div><h4>編輯</h4><div class="row"><span>復原／重做</span><span><kbd>⌘</kbd><kbd>Z</kbd> ／ <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd></span></div><div class="row"><span>切換編輯模式</span><span><kbd>⌘</kbd><kbd>E</kbd></span></div><div class="row"><span>儲存</span><span><kbd>⌘</kbd><kbd>S</kbd></span></div><div class="row"><span>粗體／斜體／刪除線</span><span><kbd>⌘</kbd><kbd>B</kbd> ／ <kbd>⌘</kbd><kbd>I</kbd> ／ <kbd>⇧</kbd><kbd>⌘</kbd><kbd>X</kbd></span></div><div class="row"><span>行內程式碼／連結</span><span><kbd>⌘</kbd><kbd>`</kbd> ／ <kbd>⌘</kbd><kbd>K</kbd></span></div><div class="row"><span>清單縮排／取消縮排</span><span><kbd>Tab</kbd> ／ <kbd>⇧</kbd><kbd>Tab</kbd></span></div><div class="row"><span>LaTeX 公式</span><span>打 $…$ 自動轉換・點公式修改</span></div><div class="row"><span>行首快捷</span><span># ## ### - 1. &gt; [ ] 加空白</span></div><div class="row"><span>用文字編輯開啟</span><span><kbd>⌥</kbd><kbd>⌘</kbd><kbd>E</kbd></span></div><h4>尋找</h4><div class="row"><span>尋找</span><span><kbd>⌘</kbd><kbd>F</kbd></span></div><div class="row"><span>下一個</span><span><kbd>↩</kbd> 或 <kbd>⌘</kbd><kbd>G</kbd></span></div><div class="row"><span>上一個</span><span><kbd>⇧</kbd><kbd>↩</kbd> 或 <kbd>⇧</kbd><kbd>⌘</kbd><kbd>G</kbd></span></div><div class="row"><span>關閉搜尋列</span><span><kbd>Esc</kbd></span></div><h4>連結</h4><div class="row"><span>網址連結</span><span>交給 Chrome 開啟</span></div><div class="row"><span>相對路徑 .md</span><span>在 MDView 開新視窗</span></div><div class="row"><span>其他本機檔案</span><span>用預設程式開啟</span></div></div></div>
 <div id="linkbox"><input id="lk" placeholder="輸入網址，例如 https://…"><button id="lk-ok">確定</button><button id="lk-rm">移除連結</button></div>
 <div id="bar" onmousedown="if(event.target.closest('button'))event.preventDefault()">
 <button data-c="undo" title="復原 ⌘Z">↶</button><button data-c="redo" title="重做 ⇧⌘Z">↷</button><span class="sep"></span><button data-c="p" title="內文">內文</button><button data-c="h1" title="標題 1（行首輸入 # 加空白）">H1</button><button data-c="h2" title="標題 2（## 加空白）">H2</button><button data-c="h3" title="標題 3（### 加空白）">H3</button><span class="sep"></span>
 <button data-c="bold" title="粗體 ⌘B"><b>B</b></button><button data-c="italic" title="斜體 ⌘I"><i>I</i></button><button data-c="strikeThrough" title="刪除線 ⇧⌘X"><s>S</s></button><button data-c="code" title="行內程式碼 ⌘`"><code>&lt;/&gt;</code></button><button data-c="link" title="連結 ⌘K">🔗</button><span class="sep"></span>
-<button data-c="ul" title="項目清單（- 加空白）">• 清單</button><button data-c="ol" title="編號清單（1. 加空白）">1. 清單</button><button data-c="task" title="待辦（[ ] 加空白）">☑ 待辦</button><button data-c="quote" title="引言（&gt; 加空白）">❝ 引言</button><button data-c="pre" title="程式碼區塊">{ } 程式碼</button><button data-c="table" title="插入表格">⊞ 表格</button><button data-c="hr" title="分隔線">―</button>
+<button data-c="ul" title="項目清單（- 加空白）">• 清單</button><button data-c="ol" title="編號清單（1. 加空白）">1. 清單</button><button data-c="task" title="待辦（[ ] 加空白）">☑ 待辦</button><button data-c="quote" title="引言（&gt; 加空白）">❝ 引言</button><button data-c="pre" title="程式碼區塊">{ } 程式碼</button><button data-c="table" title="插入表格">⊞ 表格</button><button data-c="hr" title="分隔線">―</button><button data-c="math" title="LaTeX 公式（也可直接打 $…$ 自動轉換；點公式可修改）">∑ 公式</button>
 <span class="st" id="st"></span></div>
+<div id="mathbox" onmousedown="if(event.target===this)closeMath()"><div class="box"><div class="top" id="mt-t">LaTeX 公式</div><textarea id="mt-src" spellcheck="false" placeholder="例如 E = mc^2 或 \frac{a}{b}"></textarea><div class="pv" id="mt-pv"></div><div class="math-err" id="mt-err"></div><div class="row"><label><input type="checkbox" id="mt-blk"> 獨立區塊（$$…$$）</label><span class="sp"></span><span class="hint">⌘↩ 確定・Esc 取消</span><button id="mt-rm">刪除</button><button id="mt-cancel">取消</button><button id="mt-ok" class="pri">確定</button></div></div></div>
 <main id="doc"></main>
 <script>
-const md = window.markdownit({html: true, linkify: true, typographer: false}).use(window.markdownitTaskLists);
+const md = window.markdownit({html: true, linkify: true, typographer: false}).use(window.markdownitTaskLists).use(window.markdownitMath);
 function render(text, keepScroll, baseHref) {
   let b = document.querySelector('base');
   if (!b) { b = document.createElement('base'); document.head.prepend(b); }
@@ -110,7 +124,7 @@ function clearHits() { document.querySelectorAll('mark.hit').forEach(m => { cons
 function search(q) {
   clearHits(); const cnt = document.getElementById('cnt');
   if (!q) { cnt.textContent = ''; return; }
-  const lq = q.toLowerCase(), w = document.createTreeWalker(document.getElementById('doc'), NodeFilter.SHOW_TEXT), nodes = [];
+  const lq = q.toLowerCase(), w = document.createTreeWalker(document.getElementById('doc'), NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.math-inline,.math-block') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), nodes = [];
   while (w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n => {
     let t = n.nodeValue, i, from = 0, frag = null;
@@ -145,7 +159,8 @@ function toggleHelp(on) { const h = document.getElementById('help'); h.style.dis
 function toggleSidebar(on) { document.body.classList.toggle('side', on); }
 function exportHTML() {
   const c = document.documentElement.cloneNode(true);
-  c.querySelectorAll('script,#toc,#find,#help,#bar,#linkbox').forEach(n => n.remove());
+  c.querySelectorAll('link[href="katex.min.css"]').forEach(l => l.setAttribute('href', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css'));
+  c.querySelectorAll('script,#toc,#find,#help,#bar,#linkbox,#mathbox').forEach(n => n.remove());
   c.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
   c.querySelector('body').classList.remove('editing');
   c.querySelectorAll('mark.hit').forEach(m => m.replaceWith(m.textContent));

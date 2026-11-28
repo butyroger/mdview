@@ -63,6 +63,13 @@ function td() {
       return prefix + content + (node.nextSibling && !/\n$/.test(content) ? '\n' : '');
     }
   });
+  t.addRule('math', {
+    filter: n => n.nodeType === 1 && n.classList && (n.classList.contains('math-inline') || n.classList.contains('math-block')),
+    replacement: (c, n) => {
+      const tex = n.getAttribute('data-tex') || '';
+      return n.classList.contains('math-block') ? '\n\n$$\n' + tex.trim() + '\n$$\n\n' : '$' + tex.trim() + '$';
+    }
+  });
   t.addRule('preNoCode', {
     filter: n => n.nodeName === 'PRE' && !(n.firstChild && n.firstChild.nodeName === 'CODE'),
     replacement: (c, n) => '\n\n```\n' + n.textContent.replace(/\n$/, '') + '\n```\n\n'
@@ -207,6 +214,7 @@ function cmd(c) {
     case 'redo': post('redo'); break;
     case 'pre': exec('formatBlock', closestSel('pre') ? '<p>' : '<pre>'); break;
     case 'hr': exec('insertHorizontalRule'); break;
+    case 'math': showMath(null); break;
     case 'table': exec('insertHTML', '<table><thead><tr><th>欄位 1</th><th>欄位 2</th><th>欄位 3</th></tr></thead><tbody><tr><td><br></td><td><br></td><td><br></td></tr></tbody></table><p><br></p>'); break;
   }
   refreshBar();
@@ -230,6 +238,51 @@ function mdShortcut() {
   if (!act) return;
   s.removeAllRanges(); s.addRange(r); exec('delete');
   act();
+}
+
+// ---- 公式 ----
+// 打完 $…$ 的結尾 $ 時自動轉成公式（開頭 $ 後、結尾 $ 前不能是空白，結尾 $ 後不是數字，避免誤判金額）
+function mathShortcut() {
+  const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return;
+  const n = s.anchorNode; if (n.nodeType !== 3 || closestSel('pre,code')) return;
+  const before = n.nodeValue.slice(0, s.anchorOffset);
+  const m = before.match(/(^|[^\\$])\$([^\s$](?:[^$]*?[^\s$\\])?)\$$/);
+  if (!m) return;
+  const r = document.createRange(); r.setStart(n, s.anchorOffset - m[2].length - 2); r.setEnd(n, s.anchorOffset);
+  setSel(r); exec('insertHTML', mathHTML(m[2], false));
+}
+let mathEl = null, mathRange = null;
+function previewMath() {
+  const tex = $('mt-src').value, blk = $('mt-blk').checked;
+  $('mt-err').textContent = '';
+  try { $('mt-pv').innerHTML = tex.trim() ? katex.renderToString(tex, { displayMode: blk, throwOnError: true, strict: 'ignore' }) : ''; }
+  catch (e) { $('mt-err').textContent = String(e.message || e).replace(/^KaTeX parse error: /, '語法錯誤：'); }
+}
+function showMath(el) {
+  mathEl = el;
+  const s = getSelection();
+  mathRange = s.rangeCount && $('doc').contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null;
+  const sel = !el && mathRange ? mathRange.toString().trim() : '';
+  $('mt-t').textContent = el ? '修改 LaTeX 公式' : '插入 LaTeX 公式';
+  $('mt-src').value = el ? el.getAttribute('data-tex') : sel;
+  $('mt-blk').checked = el ? el.classList.contains('math-block') : /\n/.test(sel);
+  $('mt-rm').style.display = el ? '' : 'none';
+  $('mathbox').style.display = 'flex';
+  previewMath();
+  $('mt-src').focus(); $('mt-src').select();
+}
+function closeMath() {
+  $('mathbox').style.display = 'none';
+  $('doc').focus({ preventScroll: true });
+  if (mathEl && mathEl.isConnected) selectNode(mathEl); else if (mathRange) setSel(mathRange);
+}
+function applyMath(remove) {
+  const tex = $('mt-src').value.trim(), blk = $('mt-blk').checked, el = mathEl;
+  closeMath();
+  if (remove || !tex) { if (el && el.isConnected) { selectNode(el); exec('delete'); } return; }
+  const html = mathHTML(tex, blk);
+  if (el && el.isConnected) replaceNode(el, html);
+  else exec('insertHTML', blk ? html + '<p><br></p>' : html);
 }
 
 // ---- 連結對話框 ----
@@ -288,7 +341,7 @@ function onPaste(e) {
 }
 
 function onKey(e) {
-  if (!ED.editing || e.isComposing) return;
+  if (!ED.editing || e.isComposing || (e.target.closest && e.target.closest('#mathbox'))) return;
   const k = e.key.toLowerCase(), mod = e.metaKey && !e.ctrlKey;
   if (mod && !e.altKey) {
     if (k === 'b' && !e.shiftKey) { e.preventDefault(); return cmd('bold'); }
@@ -343,11 +396,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!ED.editing) return;
     setDirty(true);
     if (e.inputType === 'insertText' && e.data === ' ') mdShortcut();
+    if (e.inputType === 'insertText' && e.data === '$') mathShortcut();
     clearTimeout(tocT); tocT = setTimeout(buildToc, 600);
   });
   doc.addEventListener('paste', e => { if (ED.editing) onPaste(e); });
   doc.addEventListener('mousedown', e => { if (ED.editing && e.target.matches && e.target.matches('input.task-list-item-checkbox')) e.preventDefault(); });
   doc.addEventListener('click', e => {
+    const me = ED.editing && e.target.closest && e.target.closest('.math-inline,.math-block');
+    if (me) { e.preventDefault(); showMath(me); return; }
     const cb = e.target;
     if (!ED.editing || !(cb.matches && cb.matches('input.task-list-item-checkbox'))) return;
     e.preventDefault();
@@ -357,6 +413,16 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('selectionchange', refreshBar);
   $('bar').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) cmd(b.dataset.c); });
+  $('mt-src').addEventListener('input', previewMath);
+  $('mt-blk').addEventListener('change', previewMath);
+  $('mt-ok').onclick = () => applyMath(false);
+  $('mt-rm').onclick = () => applyMath(true);
+  $('mt-cancel').onclick = () => closeMath();
+  $('mathbox').addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); applyMath(false); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMath(); }
+  });
   $('lk-ok').onclick = () => applyLink(false);
   $('lk-rm').onclick = () => applyLink(true);
   $('lk').addEventListener('keydown', e => {

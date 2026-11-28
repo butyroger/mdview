@@ -11,14 +11,14 @@ universal() { # $1=輸出 其餘=swiftc 參數
 }
 universal "$APP/Contents/MacOS/MDView" main.swift -framework AppKit -framework WebKit
 cp Info.plist "$APP/Contents/"
-cp Resources/* "$APP/Contents/Resources/"
+cp -R Resources/. "$APP/Contents/Resources/"
 # Quick Look 預覽外掛
 EXT="$APP/Contents/PlugIns/MDViewQuickLook.appex"
 mkdir -p "$EXT/Contents/MacOS" "$EXT/Contents/Resources"
 universal "$EXT/Contents/MacOS/MDViewQuickLook" -module-name MDViewQuickLook QuickLook/PreviewViewController.swift \
   -framework Cocoa -framework Quartz -framework WebKit -Xlinker -e -Xlinker _NSExtensionMain
 cp QuickLook/Info.plist "$EXT/Contents/"
-cp Resources/* "$EXT/Contents/Resources/"
+cp -R Resources/. "$EXT/Contents/Resources/"
 codesign --force -s - --entitlements QuickLook/QuickLook.entitlements "$EXT"
 codesign --force -s - "$APP"
 echo "built $APP"
