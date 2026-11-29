@@ -35,7 +35,7 @@ function snapshot() {
 function setDirty(v) {
   if (ED.dirty === v) return;
   ED.dirty = v; post(v ? 'dirty' : 'clean');
-  $('st').textContent = v ? '● 尚未儲存（⌘S）' : '';
+  $('st').textContent = v ? '● 尚未儲存（' + (window.MDVIEW_LINUX ? 'Ctrl+S' : '⌘S') + '）' : '';
 }
 
 // ---- HTML → Markdown ----
@@ -342,7 +342,7 @@ function onPaste(e) {
 
 function onKey(e) {
   if (!ED.editing || e.isComposing || (e.target.closest && e.target.closest('#mathbox'))) return;
-  const k = e.key.toLowerCase(), mod = e.metaKey && !e.ctrlKey;
+  const k = e.key.toLowerCase(), mod = window.MDVIEW_LINUX ? e.ctrlKey && !e.metaKey : e.metaKey && !e.ctrlKey;
   if (mod && !e.altKey) {
     if (k === 'b' && !e.shiftKey) { e.preventDefault(); return cmd('bold'); }
     if (k === 'i' && !e.shiftKey) { e.preventDefault(); return cmd('italic'); }

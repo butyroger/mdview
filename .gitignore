@@ -2,3 +2,4 @@ build/
 .DS_Store
 deploy-hosts.txt
 Icon/AppIcon.iconset/
+linux/deploy-hosts.txt

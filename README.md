@@ -1,6 +1,6 @@
 # MDView
 
-輕量的 macOS Markdown 閱讀器（Swift＋WKWebView），附 Quick Look 預覽外掛。
+輕量的 Markdown 閱讀器：macOS 版（Swift＋WKWebView，附 Quick Look 預覽外掛）與 Linux 版（Python＋GTK 3＋WebKitGTK，見 [linux/](linux/README.md)），兩版共用 `Resources/` 的介面與編輯器。
 
 - 外部連結交給系統預設瀏覽器開啟；相對路徑的 `.md` 連結在 MDView 內開新視窗
 - 檔案存檔後自動重新整理並保留捲動位置
@@ -15,13 +15,17 @@
 
 到 [Releases](https://github.com/butyroger/mdview/releases) 下載 DMG，把 MDView 拖進「應用程式」。程式未經 Apple 公證，第一次開啟要到「系統設定 → 隱私權與安全性」按「強制打開」，或執行 `xattr -dr com.apple.quarantine /Applications/MDView.app`。開啟一次後會自動設定 Quick Look 預覽與連結中繼。
 
+## Linux
+
+到 Releases 下載 `mdview-x.x-linux.tar.gz`，解開後執行 `./install.sh --deps`（第一次會用 sudo 裝 GTK／WebKitGTK／pandoc），之後更新只要 `./install.sh` 或在程式內「檢查更新…」一鍵安裝。詳見 [linux/README.md](linux/README.md)。
+
 ## 從原始碼建置
 
 ```bash
 ./build.sh               # 編譯通用版（arm64＋x86_64，macOS 12+）並安裝到本機 ~/Applications
 ./build.sh --no-install  # 只編譯到 build/MDView.app
 ./deploy.sh [host ...]   # 編譯後經 SSH 部署到其他 Mac（不帶參數時讀 deploy-hosts.txt）
-./release.sh 1.1         # 打包 DMG 並發布到 GitHub Releases
+./release.sh 1.1         # 打包 DMG＋Linux tar.gz 並發布到 GitHub Releases
 ```
 
 `install.sh` 會：安裝 App、註冊並啟用 Quick Look 外掛、停用並移除舊的 MD Viewer／QLMarkdown、建立連結中繼 LaunchAgent、把 `.md` 預設開啟程式設為 MDView。
