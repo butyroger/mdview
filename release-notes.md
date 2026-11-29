@@ -1,4 +1,4 @@
-## 安裝
+## 安裝（macOS）
 
 1. 下載 `MDView-x.x.dmg`，打開後把 **MDView** 拖到「應用程式」。
 2. 第一次開啟：本程式未經 Apple 公證，macOS 會擋。請到「系統設定 → 隱私權與安全性」最下方按「強制打開」；或在終端機執行：
@@ -10,7 +10,7 @@
 
 需求：macOS 12 以上（Apple 晶片與 Intel 皆可）。
 
-## Linux
+## 安裝（Linux）
 
 1. 下載 `mdview-x.x-linux.tar.gz`，解開後在資料夾內執行 `./install.sh --deps`（第一次會用 sudo 安裝 GTK 3、WebKitGTK、pandoc；Debian／Ubuntu／Mint／Fedora／Arch 皆可）。
 2. 之後更新：程式選單「檢查更新…」一鍵安裝，或重新執行 `./install.sh`。
