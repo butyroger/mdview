@@ -3,3 +3,4 @@ build/
 deploy-hosts.txt
 Icon/AppIcon.iconset/
 linux/deploy-hosts.txt
+__pycache__/
